@@ -1,12 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>練習階段（iPad 觸控版）</title>
-<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-music@5.0.3/files/noto-music-all-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
-@font-face{font-family:'NotoMusic';src:url('https://cdn.jsdelivr.net/npm/@fontsource/noto-music@5.0.3/files/noto-music-all-400-normal.woff2') format('woff2');font-display:swap}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:system-ui,sans-serif;background:transparent;padding:14px;color:#222;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;box-sizing:border-box;}
 #score{max-width:calc(100vw - 28px);height:auto;}
@@ -162,6 +159,8 @@ button{touch-action:manipulation;font-family:inherit;}
 </div>
 </div>
 <script>
+/* 休止符直接用向量圖形畫（取自 Noto Music，SIL OFL 授權），不依賴網路字型，以 (0,0) 為圖形中心。4＝四分休止符、8＝八分休止符 */
+const REST_PATH={4:'M-1.22 -14.34 4.86 -6.94Q2.96 -4.69 1.94 -3.06Q0.91 -1.43 0.91 0.25Q0.91 1.65 1.82 3.19Q2.74 4.73 4.71 7.09L4.1 7.92Q2.43 6.86 0.99 6.86Q-0.08 6.86 -0.61 7.56Q-1.14 8.26 -1.14 9.25Q-1.14 10.47 -0.63 11.55Q-0.11 12.63 0.76 13.62L0.27 14.34Q-2.36 12.44 -3.61 10.89Q-4.86 9.33 -4.86 7.5Q-4.86 5.87 -3.84 5.11Q-2.81 4.35 -1.37 4.35Q-0.23 4.35 1.6 5.22V5.15L-4.26 -2.64Q-0.42 -6.02 -0.42 -8.95Q-0.42 -11.27 -2.85 -14.34Z',8:'M-0.99 8.76 2.66 -4.16Q1.86 -3.44 0.85 -3.14Q-0.15 -2.83 -1.14 -2.83Q-2.77 -2.83 -3.88 -3.71Q-4.98 -4.58 -4.98 -6.21Q-4.98 -7.28 -4.22 -8.02Q-3.46 -8.76 -2.28 -8.76Q-1.18 -8.76 -0.48 -8.06Q0.23 -7.35 0.23 -6.18Q0.23 -5.34 -0.15 -4.69Q-0.15 -4.46 0.3 -4.46Q2.39 -4.46 4.29 -7.73H4.98L0.38 8.76Z'};
 const COLOR_GREEN=50,COLOR_YELLOW=150;
 /* 預設題組：練習階段6題.json 的內容，本頁固定使用這個題組出題。 */
 const DEFAULT_QUESTION_SET={
@@ -576,9 +575,6 @@ function buildFeedbackGraphSVG(r){
   const NL=FBIMG.TS,NR=NL+FBIMG.SW_*BARS,LY=FBIMG.LY,ST=FBIMG.ST,svgNS='http://www.w3.org/2000/svg';
   const svg=document.createElementNS(svgNS,'svg');
   svg.setAttribute('xmlns',svgNS);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('width',W);svg.setAttribute('height',H);
-  const style=document.createElementNS(svgNS,'style');
-  style.textContent="@font-face{font-family:'NotoMusic';src:url('https://cdn.jsdelivr.net/npm/@fontsource/noto-music@5.0.3/files/noto-music-all-400-normal.woff2') format('woff2');font-display:swap}";
-  svg.appendChild(style);
   const bg=document.createElementNS(svgNS,'rect');
   bg.setAttribute('x','0');bg.setAttribute('y','0');bg.setAttribute('width',String(W));bg.setAttribute('height',String(H));bg.setAttribute('fill',FBIMG.C_BG);
   svg.appendChild(bg);
@@ -595,8 +591,8 @@ function buildFeedbackGraphSVG(r){
     while(i<bar.length){
       const n=bar[i],cx=nx(n.b);
       if(n.d===1&&!n.r){svg.appendChild(E('ellipse',{cx,cy:LY,rx:'7',ry:'5',fill:FBIMG.C_LINE,transform:`rotate(-15,${cx},${LY})`}));svg.appendChild(E('line',{x1:cx+6,y1:LY-2,x2:cx+6,y2:ST,stroke:FBIMG.C_LINE,'stroke-width':'1.8','stroke-linecap':'round'}));i++;}
-      else if(n.d===1&&n.r){const t=E('text',{x:cx,y:LY,'font-family':'"NotoMusic",serif','font-size':'38',fill:FBIMG.C_LINE,'text-anchor':'middle','dominant-baseline':'middle'});t.textContent='\uD834\uDD3D';svg.appendChild(t);i++;}
-      else if(n.d===0.5&&n.r){const t=E('text',{x:cx,y:LY+8,'font-family':'"NotoMusic",serif','font-size':'38',fill:FBIMG.C_LINE,'text-anchor':'middle','dominant-baseline':'middle'});t.textContent='\uD834\uDD3E';svg.appendChild(t);i++;}
+      else if(n.d===1&&n.r){svg.appendChild(E('path',{d:REST_PATH[4],transform:`translate(${cx},${LY})`,fill:'#111'}));i++;}
+      else if(n.d===0.5&&n.r){svg.appendChild(E('path',{d:REST_PATH[8],transform:`translate(${cx},${LY})`,fill:'#111'}));i++;}
       else if(n.d===0.5&&!n.r){
         const beatOf=Math.floor(n.b);let j=i+1;while(j<bar.length&&bar[j].d===0.5&&!bar[j].r&&Math.floor(bar[j].b)===beatOf)j++;
         const grp=bar.slice(i,j),sxs=[];
@@ -1668,8 +1664,8 @@ function renderScore(){
     while(i<bar.length){
       const n=bar[i],cx=nx(n.b);
       if(n.d===1&&!n.r){svg.appendChild(E('ellipse',{cx,cy:LY,rx:'7',ry:'5',fill:'#111',transform:`rotate(-15,${cx},${LY})`}));svg.appendChild(E('line',{x1:cx+6,y1:LY-2,x2:cx+6,y2:ST,stroke:'#111','stroke-width':'1.8','stroke-linecap':'round'}));i++;}
-      else if(n.d===1&&n.r){const t=E('text',{x:cx,y:LY,'font-family':'"NotoMusic",serif','font-size':'38',fill:'#111','text-anchor':'middle','dominant-baseline':'middle'});t.textContent='\uD834\uDD3D';svg.appendChild(t);i++;}
-      else if(n.d===0.5&&n.r){const t=E('text',{x:cx,y:LY+8,'font-family':'"NotoMusic",serif','font-size':'38',fill:'#111','text-anchor':'middle','dominant-baseline':'middle'});t.textContent='\uD834\uDD3E';svg.appendChild(t);i++;}
+      else if(n.d===1&&n.r){svg.appendChild(E('path',{d:REST_PATH[4],transform:`translate(${cx},${LY})`,fill:'#111'}));i++;}
+      else if(n.d===0.5&&n.r){svg.appendChild(E('path',{d:REST_PATH[8],transform:`translate(${cx},${LY})`,fill:'#111'}));i++;}
       else if(n.d===0.5&&!n.r){
         const beatOf=Math.floor(n.b);let j=i+1;while(j<bar.length&&bar[j].d===0.5&&!bar[j].r&&Math.floor(bar[j].b)===beatOf)j++;
         const grp=bar.slice(i,j),sxs=[];
@@ -1701,6 +1697,5 @@ try{
 }catch(e){console.error('預設題組載入失敗',e);alert('題組載入失敗，請聯絡研究人員：\n'+e.message);}
 
 buildSeq();renderScore();
-document.fonts.load('38px NotoMusic').then(()=>renderScore()).catch(()=>{});
 </script>
 </body></html>
